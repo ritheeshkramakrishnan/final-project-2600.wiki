@@ -9,7 +9,7 @@
 4. [Results: metrics, visualizations, model comparison](Results)
 5. [Discussion: what worked, what to improve, future questions](Discussion)
 
-Code: [`src/explore.py`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/src/explore.py) (exploration), [`src/model.py`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/src/model.py) (pre-processing and models), [`results/metrics.json`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/results/metrics.json) (every number on these pages).
+Code: [`src/explore.py`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/src/explore.py) (exploration), [`src/model.py`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/src/model.py) (pre-processing and models), [`results/metrics.json`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/results/metrics.json) (every number on these pages), [`src/status_encoding_test.py`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/src/status_encoding_test.py) (repayment-status encoding test).
 
 ---
 
@@ -37,4 +37,5 @@ Our data comes from Taiwan in 2005, which makes it a useful case study. Taiwanes
 - Random forest beat logistic regression on every metric. Test ROC-AUC was 0.778 vs. 0.750, and the bootstrap 95% CI for the gap is [0.020, 0.036], so it is not noise.
 - At the chosen thresholds, random forest caught 761 of 1,327 test-set defaulters (57.3%) vs. 720 (54.3%) for logistic regression, while also raising 23 fewer false alarms.
 - Both models agree on what matters most: **recent payment delays**. September repayment status, worst delay over the six months, and the number of late months dominate. Demographics (sex, education, marriage, age) add very little.
+- The repayment status scale (−2 to 9) mixes categories with months late. Encoding those two parts separately raised logistic regression's test AUC from 0.750 to 0.767, closing about 60% of its gap to the random forest (see [Data](Data) and [Results](Results)).
 - Performance tops out around AUC 0.78 with these features. About 43% of defaulters still look like ordinary clients one month in advance. See [Discussion](Discussion) for what could close that gap.
