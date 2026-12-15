@@ -70,3 +70,28 @@ Training finds the β that maximize the likelihood of the observed labels. An L2
 - **Random forest:** *permutation importance* on the test set. This is the drop in test AUC when one feature's values are shuffled. We chose it over the built-in impurity importance because impurity importance is biased toward high-cardinality numeric features.
 - **Partial dependence** of the random forest on (`PAY_1`, `UTIL_1`) jointly, to show the interaction the model learned.
 - **Calibration curves** to check whether predicted probabilities can be read literally as default probabilities.
+
+## How Every Number Is Produced (step by step)
+
+Everything below runs in [`src/model.py`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/src/model.py) with `random_state = 42`.
+
+1. **Load** the UCI file (30,000 rows, 23 features + label). No missing values.
+2. **Clean** (see [Data](Data)): merge undocumented `EDUCATION` and `MARRIAGE` codes into "other"; signed log of bills; `log(1+x)` of payments and limit.
+3. **Engineer** 5 features: `UTIL_1`, `AVG_UTIL`, `PAY_RATIO`, `N_LATE`, `MAX_DELAY`.
+4. **Encode** categories: `SEX` → 0/1 `FEMALE`; `EDUCATION`, `MARRIAGE` → one-hot (one level dropped). Result: 31 inputs.
+5. **Split** 80/20, stratified: 24,000 train, 6,000 test, both 22.1% default. The test set is not used again until step 9.
+6. **Tune** each model with `GridSearchCV`, 5-fold stratified cross-validation, scored by ROC-AUC, on the training set only.
+7. **Pick the cutoff**: `cross_val_predict` gives each training client a probability from a model that never saw that client; we take the cutoff that maximizes F1 on those predictions (0.58 LR, 0.56 RF).
+8. **Refit** the best configuration on all 24,000 training clients.
+9. **Test once** on the 6,000 held-out clients: ROC-AUC, PR-AUC, accuracy, precision, recall, F1 at the chosen cutoff, confusion matrix.
+10. **Bootstrap** the test set 1,000 times for a 95% confidence interval on AUC(RF) − AUC(LR); permutation importance for the forest; coefficients for LR.
+
+Every printed number is saved to [`results/metrics.json`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/results/metrics.json).
+
+### What each metric means on this data
+
+- **ROC-AUC 0.778** (forest): pick one defaulter and one non-defaulter at random; 77.8% of the time the forest gives the defaulter the higher score. 0.5 is a coin flip.
+- **Recall 0.574**: of the 1,327 test defaulters, the forest flags 761.
+- **Precision 0.513**: of the 1,484 clients the forest flags, 761 really default.
+- **F1 0.541**: the harmonic mean of precision and recall; used only to choose the cutoff.
+- **Why the cutoff is near 0.5 here**: class weighting tells the model a missed defaulter costs about 3.5 times a false alarm (the ratio of non-defaulters to defaulters), which pushes predicted probabilities up. In our earlier run without class weighting, the best cutoffs were 0.27 and 0.30 (see the note on the slides in [Results](Results)).
