@@ -90,7 +90,7 @@ Splitting the scale raises logistic regression's test AUC by 0.016 and closes ab
 
 ## Note on the Presentation Slides
 
-Our in-class slides used an earlier run: a 70/30 split (9,000 test clients, seed 5151), the original 23 features, and no class weighting. Without class weighting the F1-best cutoffs fell to 0.27 (LR) and 0.30 (RF). That run gave test ROC-AUC 0.745 for LR and 0.778 for RF, versus 0.750 and 0.778 here; the same encoding fix raised its LR AUC from 0.745 to 0.764. Both runs chose cutoffs from training data only and agree on the conclusions: the forest ranks clients better, and recent delinquency is the strongest predictor. The numbers on this page come from the final run.
+Our in-class slides used an earlier run ([`credit_default_analysis.ipynb`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/credit_default_analysis.ipynb)): a 70/30 split (9,000 test clients, seed 5151), the original 23 features, and no class weighting. Without class weighting the F1-best cutoffs fell to 0.27 (LR) and 0.30 (RF). That run gave test ROC-AUC 0.745 for LR and 0.778 for RF, versus 0.750 and 0.778 here; the same encoding fix raised its LR AUC from 0.745 to 0.764. Both runs chose cutoffs from training data only and agree on the conclusions: the forest ranks clients better, and recent delinquency is the strongest predictor. The numbers on this page come from the final run.
 
 ## Which Method Is Preferable?
 
