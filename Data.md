@@ -81,6 +81,35 @@ There are **no missing values** in the raw data. (We checked: 0 nulls across all
 
 ![Skew before and after log transform](https://raw.githubusercontent.com/ritheeshkramakrishnan/final-project-2600/main/figures/eda_skew.png)
 
+### The repayment status scale (−2 to 9): what it means and how we encoded it
+
+**The scale comes with the dataset; we did not create it.** Each client has six status columns, `PAY_1` (September 2005) back to `PAY_6` (April 2005). The UCI documentation defines −1 as "paid duly" and 1–9 as "payment delay of 1–9 months." It does not define −2 or 0, but they are the most common values after −1 and 0 (2,759 and 14,737 clients in September).
+
+**The scale mixes two kinds of values.** 1 to 9 is a *count* of months late, so 2 really is twice 1. −2, −1 and 0 are *categories* of a current account, not "negative months." We checked the undocumented codes against the same month's bill:
+
+| `PAY_1` code | Clients | Median September bill (NT$) | Bill ≤ 0 | Default rate | Reading |
+|---|---|---|---|---|---|
+| −2 | 2,759 | 1,179 | 33% | 13.2% | No balance / no consumption |
+| −1 | 5,686 | 2,740 | 0.1% | 16.8% | Paid in full |
+| 0 | 14,737 | 49,605 | 0% | 12.8% | Revolving credit, minimum paid |
+| 1 | 3,688 | 4,607 | 46% | 33.9% | 1 month late |
+| 2 | 2,667 | 41,632 | 0% | 69.1% | 2 months late |
+| 3–8 | 463 | — | — | 50–78% | 3+ months late |
+
+A third of −2 clients have no bill at all, which fits "no consumption." Code 0 clients carry large balances but default at only 12.8%, which fits "revolving, minimum paid." The default rate is flat below 1 (12.8%–16.8%) and jumps from 1 upward, so the steps between codes are not equal.
+
+**How each part of the scale reaches the models.**
+
+| Feature | How it is built | What it handles |
+|---|---|---|
+| `PAY_1`…`PAY_6` | The raw code, kept as one number | Order: higher is worse |
+| `N_LATE` | Number of months with code > 0 | Counts only real delays; −2/−1/0 add nothing |
+| `MAX_DELAY` | Highest code across the six months | Worst delinquency |
+
+`N_LATE` rises cleanly with risk: clients never late default at 11.7%, clients late in all six months at 70.3%.
+
+**Trees and logistic regression treat the raw code differently.** The random forest splits at thresholds such as `PAY_1 ≥ 1`, so it puts −2, −1 and 0 on the same side and never assumes equal steps. Logistic regression fits one slope across the whole −2 to 9 range, so it treats the three current categories as if they were evenly spaced "months." [Results](Results) tests a fix for this.
+
 ### Engineered Features
 
 Each feature encodes a specific idea about credit risk:
