@@ -77,6 +77,21 @@ This is the specific non-linearity that explains RF's advantage. Default risk is
 - **It doesn't affect AUC or the confusion matrices**, which depend only on how clients are ranked.
 - **It does matter if a bank wants to use the output as a literal probability**, for example to compute expected loss. In that case the scores would need recalibration (see [Discussion](Discussion)).
 
+## Fixing the Repayment-Status Encoding
+
+The raw `PAY_*` codes mix categories (−2, −1, 0) with month counts (1–9) on one number line ([Data](Data)). We tested a split encoding for logistic regression: each month becomes `PAY_i_late` = max(code, 0), plus two 0/1 flags, `PAY_i_nouse` (code −2) and `PAY_i_full` (code −1); code 0 is the baseline. Same split, seed, class weighting, C grid and cutoff method as above.
+
+| Logistic regression | Inputs | CV AUC | Test ROC-AUC | PR-AUC | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|---|
+| Raw codes (main results) | 31 | 0.764 | 0.750 | 0.497 | 0.491 | 0.543 | 0.516 |
+| Split encoding | 43 | 0.779 | 0.767 | 0.524 | 0.510 | 0.540 | 0.525 |
+
+Splitting the scale raises logistic regression's test AUC by 0.016 and closes about 60% of its gap to the random forest (0.778). This supports the explanation above: much of the forest's advantage came from handling the step in risk at "1 month late," which logistic regression can learn once the codes are encoded honestly. It is one split, so we report it as evidence, not as a final ranking.
+
+## Note on the Presentation Slides
+
+Our in-class slides used an earlier run: a 70/30 split (9,000 test clients, seed 5151), the original 23 features, and no class weighting. Without class weighting the F1-best cutoffs fell to 0.27 (LR) and 0.30 (RF). That run gave test ROC-AUC 0.745 for LR and 0.778 for RF, versus 0.750 and 0.778 here; the same encoding fix raised its LR AUC from 0.745 to 0.764. Both runs chose cutoffs from training data only and agree on the conclusions: the forest ranks clients better, and recent delinquency is the strongest predictor. The numbers on this page come from the final run.
+
 ## Which Method Is Preferable?
 
 **Random forest, for this problem.**
