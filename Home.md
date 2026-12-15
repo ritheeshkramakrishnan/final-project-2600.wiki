@@ -1,6 +1,6 @@
 # Predicting Credit Card Default from Payment History
 
-**CSE 2600, Fall 2026.** Team: Ritheesh Ramakrishnan, Parth Patel, Daksh Goswami
+**CSE 2600, Fall 2026.** Team: Ritheesh Ramakrishnan, Daksh Goswami
 
 ## Table of Contents
 1. [Home: problem statement and context](Home)
@@ -9,7 +9,7 @@
 4. [Results: metrics, visualizations, model comparison](Results)
 5. [Discussion: what worked, what to improve, future questions](Discussion)
 
-Code: [`src/explore.py`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/src/explore.py) (exploration), [`src/model.py`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/src/model.py) (pre-processing and models), [`results/metrics.json`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/results/metrics.json) (every number on these pages), [`src/status_encoding_test.py`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/src/status_encoding_test.py) (repayment-status encoding test).
+Code: [`src/explore.py`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/src/explore.py) (exploration), [`src/model.py`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/src/model.py) (pre-processing and models), [`results/metrics.json`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/results/metrics.json) (every number on these pages), [`src/status_encoding_test.py`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/src/status_encoding_test.py) (repayment-status encoding test), [`credit_default_analysis.ipynb`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/credit_default_analysis.ipynb) (earlier run behind the presentation slides).
 
 ---
 
