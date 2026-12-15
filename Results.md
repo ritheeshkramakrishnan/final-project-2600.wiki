@@ -79,7 +79,7 @@ This is the specific non-linearity that explains RF's advantage. Default risk is
 
 ## Fixing the Repayment-Status Encoding
 
-The raw `PAY_*` codes mix categories (−2, −1, 0) with month counts (1–9) on one number line ([Data](Data)). We tested a split encoding for logistic regression: each month becomes `PAY_i_late` = max(code, 0), plus two 0/1 flags, `PAY_i_nouse` (code −2) and `PAY_i_full` (code −1); code 0 is the baseline. Same split, seed, class weighting, C grid and cutoff method as above.
+The raw `PAY_*` codes mix categories (−2, −1, 0) with month counts (1–9) on one number line ([Data](Data)). We tested a split encoding for logistic regression: each month becomes `PAY_i_late` = max(code, 0), plus two 0/1 flags, `PAY_i_nouse` (code −2) and `PAY_i_full` (code −1); code 0 is the baseline. Same split, seed, class weighting, C grid and cutoff method as above. Code: [`src/status_encoding_test.py`](https://github.com/ritheeshkramakrishnan/final-project-2600/blob/main/src/status_encoding_test.py).
 
 | Logistic regression | Inputs | CV AUC | Test ROC-AUC | PR-AUC | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|---|
@@ -100,7 +100,7 @@ Our in-class slides used an earlier run: a 70/30 split (9,000 test clients, seed
 - Its advantage comes from a structure we can point to (step-shaped delinquency risk plus a delinquency × utilization interaction), not from vague "complexity."
 
 **Logistic regression remains a defensible choice when explainability is the binding constraint.**
-- It gives up about 3 points of AUC.
+- With the raw status codes it gives up about 3 points of AUC (0.750 vs. 0.778). With the split status encoding above, the gap shrinks to about 1 point (0.767 vs. 0.778).
 - In exchange, every prediction decomposes into additive feature contributions.
 - Its top drivers match the forest's.
 
